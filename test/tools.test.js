@@ -158,7 +158,9 @@ test('the server needs nothing installed: no runtime dependencies, and only buil
   const { builtinModules } = require('module');
   for (const f of ['clickup-stdio.js', 'names.js']) {
     const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-    for (const [, mod] of src.matchAll(/require\('([^']+)'\)/g)) {
+    // Any quote style, and import() as well as require(). A relative path is a file in this repo, not an install.
+    for (const [, , mod] of src.matchAll(/\b(?:require|import)\s*\(\s*(['"`])([^'"`]+)\1\s*\)/g)) {
+      if (mod.startsWith('.')) continue;
       assert.ok(builtinModules.includes(mod.replace(/^node:/, '')), `${f} requires ${mod}`);
     }
   }
